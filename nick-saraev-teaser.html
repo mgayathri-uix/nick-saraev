@@ -1,0 +1,313 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Maker School — Automate the Boring Stuff</title><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"><style>
+:root{--bk:#0E1117;--sf:#141921;--s2:#1A2130;--grn:#00C875;--grn2:#33D98E;--grn-p:rgba(0,200,117,.08);--grn-b:rgba(0,200,117,.2);--cyan:#22D3EE;--cyn-p:rgba(34,211,238,.08);--wh:#E8EEF5;--tx:#6B7A8D;--mu:#2A3444;--rl:#1C2535;--yel:#F5C842;--red:#FF5A5A}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bk);color:var(--wh);font-family:'Inter',sans-serif;overflow-x:hidden}
+
+/* dot grid background */
+body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(rgba(0,200,117,.12) 1px,transparent 1px);background-size:28px 28px;pointer-events:none;z-index:0}
+
+/* TOP BAR — styled like a terminal header */
+.topbar{background:var(--sf);border-bottom:1px solid var(--rl);padding:9px 52px;display:flex;align-items:center;justify-content:space-between}
+.tb-l{display:flex;align-items:center;gap:12px}
+.tb-dots{display:flex;gap:5px}
+.tb-d{width:10px;height:10px;border-radius:50%}
+.tb-d.r{background:#FF5A5A}.tb-d.y{background:#F5C842}.tb-d.g{background:var(--grn)}
+.tb-path{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--tx);letter-spacing:.04em}
+.tb-path span{color:var(--grn)}
+.tb-r{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--mu);letter-spacing:.06em}
+.tb-r em{font-style:normal;color:var(--cyan)}
+
+/* NAV */
+nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:14px 52px;background:rgba(14,17,23,.97);border-bottom:1px solid var(--rl);backdrop-filter:blur(12px)}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-mark{width:30px;height:30px;background:var(--grn);border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:var(--bk)}
+.logo-name{font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:700;color:var(--wh);letter-spacing:-.01em}
+.logo-name span{color:var(--grn)}
+.nav-c{display:flex;align-items:center;gap:12px}
+.nav-hash{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--mu);letter-spacing:.06em}
+.btn-nav{background:var(--grn);color:var(--bk);font-size:13px;font-weight:700;padding:8px 20px;border-radius:6px;text-decoration:none;font-family:'JetBrains Mono',monospace;letter-spacing:.02em;transition:background .2s,transform .2s,box-shadow .2s}
+.btn-nav:hover{background:var(--grn2);transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,200,117,.3)}
+
+/* ═══ HERO: full-bleed centered, nodes floating around headline ═══ */
+.hero{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:100px 52px 0;text-align:center;overflow:hidden;border-bottom:1px solid var(--rl)}
+.hero::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:800px;height:600px;background:radial-gradient(ellipse,rgba(0,200,117,.07) 0%,transparent 60%);pointer-events:none}
+
+/* floating n8n-style node badges */
+.node{position:absolute;background:var(--sf);border:1px solid var(--rl);border-radius:8px;padding:8px 14px;display:flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--tx);white-space:nowrap;z-index:0;opacity:0;animation:nodein .6s forwards}
+@keyframes nodein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.node-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.node-dot.g{background:var(--grn);box-shadow:0 0 6px var(--grn)}
+.node-dot.c{background:var(--cyan)}
+.node-dot.y{background:var(--yel)}
+.nd1{top:18%;left:8%;animation-delay:.9s}
+.nd2{top:14%;right:10%;animation-delay:1.1s}
+.nd3{top:42%;left:4%;animation-delay:1.3s}
+.nd4{top:40%;right:5%;animation-delay:1.0s}
+.nd5{top:68%;left:10%;animation-delay:1.2s}
+.nd6{top:66%;right:8%;animation-delay:.8s}
+
+/* commit kicker */
+.commit-kicker{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:28px;position:relative;z-index:1;opacity:0;animation:up .5s .1s forwards}
+.ck-hash{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--grn);background:var(--grn-p);border:1px solid var(--grn-b);padding:5px 14px;border-radius:100px;letter-spacing:.06em}
+.ck-msg{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--tx);letter-spacing:.04em}
+
+/* big headline */
+.hero-h{position:relative;z-index:1;margin-bottom:28px;opacity:0;animation:up .8s .2s forwards}
+.hl1{font-size:clamp(46px,6.2vw,92px);font-weight:700;line-height:.96;letter-spacing:-.04em;color:var(--wh);display:block}
+.hl2{font-size:clamp(46px,6.2vw,92px);font-weight:700;line-height:.96;letter-spacing:-.04em;color:var(--grn);display:block;font-style:italic}
+.hl3{font-size:clamp(38px,5vw,74px);font-weight:300;line-height:.96;letter-spacing:-.03em;color:var(--tx);display:block}
+
+/* output line below headline */
+.output-line{display:inline-flex;align-items:center;gap:10px;background:var(--sf);border:1px solid var(--rl);border-radius:6px;padding:8px 20px;margin-bottom:32px;position:relative;z-index:1;opacity:0;animation:fi .5s .45s forwards}
+.ol-prompt{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--grn);letter-spacing:.04em}
+.ol-text{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--tx);letter-spacing:.04em}
+.ol-cursor{width:8px;height:14px;background:var(--grn);animation:blink .8s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+.hero-sub{font-size:17px;font-weight:400;color:var(--tx);line-height:1.78;max-width:620px;margin:0 auto 44px;position:relative;z-index:1;opacity:0;animation:up .7s .35s forwards}
+.hero-sub strong{color:var(--wh);font-weight:600}
+
+.cta-cluster{display:flex;flex-direction:column;align-items:center;gap:14px;position:relative;z-index:1;opacity:0;animation:up .6s .5s forwards}
+.btn-hero{display:inline-flex;align-items:center;gap:10px;background:var(--grn);color:var(--bk);font-size:15px;font-weight:700;padding:15px 36px;border-radius:8px;text-decoration:none;font-family:'Inter',sans-serif;letter-spacing:-.01em;transition:background .2s,transform .2s,box-shadow .2s}
+.btn-hero:hover{background:var(--grn2);transform:translateY(-2px);box-shadow:0 14px 36px rgba(0,200,117,.3)}
+.arr{transition:transform .2s}
+.btn-hero:hover .arr{transform:translateX(4px)}
+.guarantee{display:flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--tx);letter-spacing:.06em}
+.guarantee span{color:var(--grn)}
+
+/* STATS ROW */
+.stats-row{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--rl);border-top:1px solid var(--rl);margin-top:72px;width:100%;position:relative;z-index:1;opacity:0;animation:fi .7s .85s forwards}
+.sr-item{background:var(--bk);padding:22px 20px;text-align:center}
+.sr-val{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:700;color:var(--grn);line-height:1;margin-bottom:5px;letter-spacing:-.02em}
+.sr-lbl{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--mu);letter-spacing:.1em;text-transform:uppercase}
+
+/* ═══ MIDDLE: BUILD LOG — changelog-style section ═══ */
+.buildlog{background:var(--sf);border-top:1px solid var(--rl);position:relative;z-index:1}
+.bl-header{padding:72px 52px 52px;border-bottom:1px solid var(--rl);display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:end}
+.bl-hl{font-size:clamp(38px,4.8vw,64px);font-weight:700;line-height:1.06;letter-spacing:-.04em}
+.bl-hl em{font-style:italic;color:var(--grn)}
+.bl-desc{font-size:15px;font-weight:400;color:var(--tx);line-height:1.82;max-width:400px}
+.bl-desc strong{color:var(--wh);font-weight:600}
+
+/* changelog entries */
+.changelog{display:flex;flex-direction:column}
+.cl-entry{display:grid;grid-template-columns:200px 1fr;border-bottom:1px solid var(--rl);transition:background .2s}
+.cl-entry:hover{background:rgba(0,200,117,.03)}
+.cl-meta{padding:32px 40px;border-right:1px solid var(--rl);display:flex;flex-direction:column;justify-content:center;gap:8px}
+.cl-hash{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--grn);letter-spacing:.06em;background:var(--grn-p);border:1px solid var(--grn-b);padding:3px 10px;border-radius:4px;display:inline-block;width:fit-content}
+.cl-type{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--mu);letter-spacing:.1em;text-transform:uppercase}
+.cl-body{padding:32px 44px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.cl-title{font-size:17px;font-weight:700;color:var(--wh);letter-spacing:-.02em;margin-bottom:6px;line-height:1.3}
+.cl-title em{font-style:italic;color:var(--grn)}
+.cl-desc{font-size:13px;font-weight:400;color:var(--tx);line-height:1.7}
+.cl-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.cl-tag{font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:500;padding:3px 10px;border-radius:4px;letter-spacing:.06em;text-transform:uppercase}
+.cl-tag.g{background:var(--grn-p);color:var(--grn);border:1px solid var(--grn-b)}
+.cl-tag.c{background:var(--cyn-p);color:var(--cyan);border:1px solid rgba(34,211,238,.2)}
+.cl-tag.y{background:rgba(245,200,66,.08);color:var(--yel);border:1px solid rgba(245,200,66,.2)}
+
+/* ═══ CLIFFHANGER ═══ */
+.cliff{padding:110px 52px;background:var(--bk);border-top:1px solid var(--rl);position:relative;overflow:hidden;z-index:1}
+.cliff::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:800px;height:500px;background:radial-gradient(ellipse,rgba(0,200,117,.06) 0%,transparent 60%);pointer-events:none}
+.cliff-in{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+
+.cliff-kicker{display:inline-flex;align-items:center;gap:8px;background:var(--grn-p);border:1px solid var(--grn-b);border-radius:4px;padding:5px 14px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--grn);letter-spacing:.08em;margin-bottom:20px}
+h2.cliff-hl{font-size:clamp(42px,5vw,68px);font-weight:700;line-height:1.06;letter-spacing:-.04em;margin-bottom:22px}
+h2.cliff-hl em{font-style:italic;color:var(--grn)}
+.cliff-body{font-size:15px;font-weight:400;color:var(--tx);line-height:1.82;margin-bottom:36px;max-width:440px}
+.cliff-body strong{color:var(--wh);font-weight:600}
+.cliff-note{display:block;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--mu);letter-spacing:.06em;margin-top:12px}
+.cliff-note span{color:var(--grn)}
+
+/* locked repo card */
+.repo-wrap{position:relative}
+.repo-lbl{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.08em;color:var(--mu);margin-bottom:12px}
+.repo{background:var(--sf);border:1px solid var(--rl);border-radius:8px;overflow:hidden;position:relative;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.repo-head{background:var(--s2);border-bottom:1px solid var(--rl);padding:12px 20px;display:flex;align-items:center;justify-content:space-between}
+.rh-l{display:flex;align-items:center;gap:8px}
+.rh-icon{width:28px;height:28px;background:var(--grn);border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;color:var(--bk)}
+.rh-name{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:var(--wh)}
+.rh-name span{color:var(--grn)}
+.rh-badge{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--grn);background:var(--grn-p);border:1px solid var(--grn-b);padding:3px 10px;border-radius:4px;letter-spacing:.06em}
+.repo-files{display:flex;flex-direction:column;gap:1px;background:var(--rl);filter:blur(4px);opacity:.18;user-select:none;pointer-events:none}
+.rf{background:var(--sf);padding:12px 20px;display:flex;align-items:center;gap:12px}
+.rf-icon{font-size:14px;flex-shrink:0;width:22px;text-align:center}
+.rf-c{flex:1}
+.rf-name{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--wh);margin-bottom:1px}
+.rf-meta{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--mu)}
+.rf-tag{font-family:'JetBrains Mono',monospace;font-size:9px;padding:2px 8px;border-radius:3px;white-space:nowrap}
+.rf-tag.g{background:var(--grn-p);color:var(--grn);border:1px solid var(--grn-b)}
+.rf-tag.c{background:var(--cyn-p);color:var(--cyan);border:1px solid rgba(34,211,238,.2)}
+.repo-ov{position:absolute;inset:0;top:46px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:rgba(14,17,23,.85);backdrop-filter:blur(3px)}
+.lock-i{font-size:26px}
+.lock-l{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;color:var(--wh);letter-spacing:.06em}
+.lock-l span{color:var(--grn)}
+.lock-s{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--mu);letter-spacing:.06em}
+
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+.rev{opacity:0;transform:translateY(14px);transition:opacity .65s ease,transform .65s ease}
+.rev.on{opacity:1;transform:none}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}
+</style></head><body>
+
+<!-- TERMINAL TOPBAR -->
+<div class="topbar">
+  <div class="tb-l">
+    <div class="tb-dots"><div class="tb-d r"></div><div class="tb-d y"></div><div class="tb-d g"></div></div>
+    <div class="tb-path">nick@makerschool <span>~</span> / community / automation / build</div>
+  </div>
+  <div class="tb-r">branch: <em>main</em> &nbsp;&middot;&nbsp; 2,400+ members &nbsp;&middot;&nbsp; $184/mo</div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo"><div class="logo-mark">MS</div><div class="logo-name"><span>Maker</span>School</div></div>
+  <div class="nav-c">
+    <div class="nav-hash">// by nick saraev &middot; n8n &middot; make.com &middot; ai agents</div>
+    <a href="#" class="btn-nav">Join &rarr;</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <!-- floating nodes -->
+  <div class="node nd1"><div class="node-dot g"></div>n8n_workflow.json</div>
+  <div class="node nd2"><div class="node-dot c"></div>openai_agent.py</div>
+  <div class="node nd3"><div class="node-dot y"></div>lead_scraper.make</div>
+  <div class="node nd4"><div class="node-dot g"></div>client_onboard.flow</div>
+  <div class="node nd5"><div class="node-dot c"></div>revenue: $25K/mo</div>
+  <div class="node nd6"><div class="node-dot g"></div>status: &#9646; running</div>
+
+  <div class="commit-kicker">
+    <div class="ck-hash">feat: maker-school v3.0</div>
+    <div class="ck-msg">// the automation community that ships</div>
+  </div>
+
+  <div class="hero-h">
+    <span class="hl1">Automate the</span>
+    <span class="hl2">Boring Stuff.</span>
+    <span class="hl3">Build the interesting things.</span>
+  </div>
+
+  <div class="output-line">
+    <span class="ol-prompt">$&gt;</span>
+    <span class="ol-text">running maker_school --goal "$25K/mo" --timeline "90 days"</span>
+    <div class="ol-cursor"></div>
+  </div>
+
+  <p class="hero-sub">Maker School is where builders, automators, and entrepreneurs learn to use <strong>AI and automation to create products, systems, and income streams</strong> that scale without them. Nick Saraev has spent years building systems that do the work — now he's handing you the blueprints.</p>
+
+  <div class="cta-cluster">
+    <a href="#" class="btn-hero">Join Maker School <span class="arr">&rarr;</span></a>
+    <div class="guarantee"><span>&#10003; 90-day money-back guarantee</span> &nbsp;&middot;&nbsp; $184/mo &nbsp;&middot;&nbsp; cancel anytime</div>
+  </div>
+
+  <div class="stats-row">
+    <div class="sr-item"><div class="sr-val">2,400+</div><div class="sr-lbl">Members</div></div>
+    <div class="sr-item"><div class="sr-val">220K</div><div class="sr-lbl">YouTube Subs</div></div>
+    <div class="sr-item"><div class="sr-val">218+</div><div class="sr-lbl">Training Videos</div></div>
+    <div class="sr-item"><div class="sr-val">$90K</div><div class="sr-lbl">Nick's Peak MRR</div></div>
+    <div class="sr-item"><div class="sr-val">90d</div><div class="sr-lbl">Guarantee</div></div>
+  </div>
+</section>
+
+<!-- MIDDLE: BUILD LOG -->
+<section class="buildlog">
+  <div class="bl-header rev">
+    <h2 class="bl-hl">What you'll<br>actually <em>build</em><br>inside.</h2>
+    <p class="bl-desc">Nick shares the blueprint in public. Inside Maker School, every lesson is a shipped build &mdash; <strong>real automations, real clients, real revenue</strong>. Not theory. Not vague frameworks. Actual systems you can copy, run, and sell.</p>
+  </div>
+
+  <div class="changelog">
+    <div class="cl-entry rev">
+      <div class="cl-meta">
+        <div class="cl-hash">a3f7c2d</div>
+        <div class="cl-type">feat &mdash; Core</div>
+      </div>
+      <div class="cl-body">
+        <div class="cl-title">Your First <em>Automation Client</em> in 90 Days</div>
+        <p class="cl-desc">Daily accountability, Nick's personal QA on your questions, and a proven outreach system. Members go from zero to signed client using the exact cold email + DM sequences Nick used to build 1SecondCopy to $90K/month.</p>
+        <div class="cl-tags"><span class="cl-tag g">Daily QA</span><span class="cl-tag g">Outreach System</span><span class="cl-tag y">90-Day Guarantee</span></div>
+      </div>
+    </div>
+    <div class="cl-entry rev d1">
+      <div class="cl-meta">
+        <div class="cl-hash">b91e44a</div>
+        <div class="cl-type">feat &mdash; Stack</div>
+      </div>
+      <div class="cl-body">
+        <div class="cl-title">n8n + Make.com <em>Blueprint Library</em></div>
+        <p class="cl-desc">Exclusive templates and SOPs updated every time Nick ships a new build or YouTube video. Plug-and-play automations for lead gen, client onboarding, follow-up sequences, and AI agents that run 24/7. Resell them. Keep them. Both.</p>
+        <div class="cl-tags"><span class="cl-tag c">n8n</span><span class="cl-tag c">Make.com</span><span class="cl-tag g">Updated Weekly</span></div>
+      </div>
+    </div>
+    <div class="cl-entry rev">
+      <div class="cl-meta">
+        <div class="cl-hash">f028b7e</div>
+        <div class="cl-type">feat &mdash; Live</div>
+      </div>
+      <div class="cl-body">
+        <div class="cl-title">Weekly Office Hours + <em>Agency Hotseats</em></div>
+        <p class="cl-desc">Every Wednesday, Nick answers QA sourced from the group on video. Every Monday, one member gets a live 60-minute coaching and roast session with Nick — strategy, deals, what's not working, what to do next. Ask directly. Get answers.</p>
+        <div class="cl-tags"><span class="cl-tag g">Weekly Live</span><span class="cl-tag y">1-on-1 Coaching</span><span class="cl-tag c">Community Sourced</span></div>
+      </div>
+    </div>
+    <div class="cl-entry rev d1">
+      <div class="cl-meta">
+        <div class="cl-hash">c55d91f</div>
+        <div class="cl-type">scale &mdash; $25K</div>
+      </div>
+      <div class="cl-body">
+        <div class="cl-title">The <em>110-Step Roadmap</em> to $25K/mo</div>
+        <p class="cl-desc">Nick's complete, unfiltered playbook for scaling an automation agency to $25,000/month recurring revenue. Pricing math. Funnel steps. Real client results from inside the community. The kind of open blueprint that doesn't exist anywhere else.</p>
+        <div class="cl-tags"><span class="cl-tag g">$25K Target</span><span class="cl-tag g">110 Steps</span><span class="cl-tag y">No Fluff</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CLIFFHANGER -->
+<section class="cliff">
+  <div class="cliff-in">
+    <div class="rev">
+      <div class="cliff-kicker">// maker_school &mdash; inside access</div>
+      <h2 class="cliff-hl">Build smarter.<br>Automate <em>faster.</em><br>Ship things.</h2>
+      <p class="cliff-body"><strong>If you're a maker at heart, you already belong here.</strong> Nick Saraev spent years building systems that do the work so he doesn't have to — from door-to-door hustle to $90K/month in automated revenue. Maker School is where he hands you the same blueprint. $184/mo. 90-day guarantee. Join the builders.</p>
+      <a href="#" class="btn-hero" style="font-size:15px">Join Maker School &rarr;</a>
+      <span class="cliff-note">$184/mo &middot; <span>90-day money-back guarantee</span> &middot; cancel anytime</span>
+    </div>
+
+    <div class="repo-wrap rev d2">
+      <div class="repo-lbl">// makerschool/community &mdash; private repo &middot; access required</div>
+      <div class="repo">
+        <div class="repo-head">
+          <div class="rh-l">
+            <div class="rh-icon">MS</div>
+            <div class="rh-name"><span>maker</span>school / community</div>
+          </div>
+          <div class="rh-badge">Private</div>
+        </div>
+        <div class="repo-files">
+          <div class="rf"><div class="rf-icon">&#128193;</div><div class="rf-c"><div class="rf-name">training_videos/</div><div class="rf-meta">218 videos &middot; updated weekly</div></div><div class="rf-tag g">218 files</div></div>
+          <div class="rf"><div class="rf-icon">&#9889;</div><div class="rf-c"><div class="rf-name">blueprints/n8n_templates/</div><div class="rf-meta">plug-and-play automation workflows</div></div><div class="rf-tag c">n8n</div></div>
+          <div class="rf"><div class="rf-icon">&#9889;</div><div class="rf-c"><div class="rf-name">blueprints/make_templates/</div><div class="rf-meta">Make.com scenarios &middot; resell allowed</div></div><div class="rf-tag c">make</div></div>
+          <div class="rf"><div class="rf-icon">&#128196;</div><div class="rf-c"><div class="rf-name">roadmap_25k.md</div><div class="rf-meta">110-step agency scaling playbook</div></div><div class="rf-tag g">Core</div></div>
+          <div class="rf"><div class="rf-icon">&#127909;</div><div class="rf-c"><div class="rf-name">office_hours/recordings/</div><div class="rf-meta">weekly QA &middot; Monday hotseats archive</div></div><div class="rf-tag g">Live</div></div>
+        </div>
+        <div class="repo-ov">
+          <div class="lock-i">&#128274;</div>
+          <div class="lock-l">repo is <span>private</span></div>
+          <div class="lock-s">// join maker school to request access</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+const els=document.querySelectorAll('.rev');
+const io=new IntersectionObserver(e=>e.forEach(x=>x.isIntersecting&&x.target.classList.add('on')),{threshold:.08});
+els.forEach(el=>io.observe(el));
+</script>
+</body></html>
